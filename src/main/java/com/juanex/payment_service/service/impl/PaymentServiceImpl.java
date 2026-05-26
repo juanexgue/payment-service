@@ -1,5 +1,6 @@
 package com.juanex.payment_service.service.impl;
 
+import com.juanex.payment_service.client.CustomerClient;
 import com.juanex.payment_service.dto.PaymentRequest;
 import com.juanex.payment_service.dto.PaymentResponse;
 import com.juanex.payment_service.entity.Payment;
@@ -15,13 +16,17 @@ import java.util.List;
 @Service
 @RequiredArgsConstructor
 public class PaymentServiceImpl implements PaymentService {
+
     private static final String TOPIC = "payment-created-topic";
 
     private final PaymentRepository repository;
     private final KafkaTemplate<String, PaymentCreatedEvent> kafkaTemplate;
+    private final CustomerClient customerClient;
 
     @Override
     public PaymentResponse create(PaymentRequest request) {
+
+        customerClient.getCustomerById(request.customerId());
 
         Payment payment = Payment.builder()
                 .customerId(request.customerId())
